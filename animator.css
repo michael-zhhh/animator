@@ -1,0 +1,470 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* Pops over the canvas when the user's code fails. */
+.drawing-select {
+  width: 100%;
+  background: #1a1a3e;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font: inherit;
+}
+
+.controls {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d4c5a0;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.control span {
+  width: 88px;
+  flex-shrink: 0;
+}
+.control input[type="range"] {
+  flex: 1;
+  accent-color: #e8d8b0;
+}
+
+.error-popup {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: min(90%, 560px);
+  background: #c0392b;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  white-space: pre-wrap;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  cursor: default;
+}
+
+/* Neuron Growth Simulator. Classes come from src/app.gleam. */
+
+.mode-switch {
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  z-index: 8;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100% - 16px);
+}
+.mode-btn {
+  background: rgba(12, 18, 36, 0.88);
+  color: #d5e7f5;
+  border: 1px solid #2c4a66;
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.mode-btn.on {
+  color: #5eead4;
+  border-color: #5eead4;
+  box-shadow: 0 0 12px rgba(94, 234, 212, 0.35);
+}
+
+.app.neuron-mode .code-col { display: none; }
+.app.neuron-mode .canvas-area {
+  background: radial-gradient(ellipse at 38% 42%, #0c2340 0%, #05080f 70%);
+}
+.app.neuron-mode .mode-switch {
+  left: 12px;
+  transform: none;
+  justify-content: flex-start;
+}
+.app.neuron-mode .canvas {
+  margin-right: min(360px, 36vw);
+}
+
+.lab {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: min(340px, 36vw);
+  overflow: auto;
+  z-index: 6;
+  padding: 14px 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  background: rgba(6, 14, 28, 0.9);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  color: #d7eef8;
+}
+.lab-title {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  color: #e8fbff;
+}
+.lab-note {
+  margin: 4px 0 10px;
+  color: #8fb4c9;
+  font-size: 12px;
+}
+.lab-kinds, .lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.lab-kind, .lab-transport {
+  background: #102033;
+  color: #d7eef8;
+  border: 1px solid #24506a;
+  border-radius: 8px;
+  padding: 5px 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.lab-kind.on {
+  color: #f6d36b;
+  border-color: #f6d36b;
+}
+.lab-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 7px 0;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: #b7d3e2;
+}
+.lab-slider input[type="range"] {
+  width: 100%;
+  accent-color: #5eead4;
+}
+.lab-stats {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(94, 234, 212, 0.25);
+  font-size: 12px;
+}
+.lab-stats div { display: contents; }
+.lab-stats dt { color: #8fb4c9; }
+.lab-stats dd {
+  margin: 0;
+  text-align: right;
+  color: #5eead4;
+  font-family: ui-monospace, monospace;
+}
+
+.app.lab-mode .canvas-area {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: auto;
+}
+.app.lab-mode .mode-switch {
+  position: static;
+  margin: 10px 12px 0;
+  width: auto;
+}
+.app.lab-mode .canvas {
+  width: min(100%, 50vh);
+  height: min(100%, 50vh);
+  margin: 8px auto 0;
+  flex-shrink: 0;
+}
+.condition-labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100%, 50vh);
+  margin: 8px auto 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.bench {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 12px;
+  margin: 10px 12px 16px;
+  align-items: start;
+}
+.app.lab-mode .lab {
+  position: static;
+  width: auto;
+  max-height: none;
+}
+.lab-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: #d7eef8;
+  font-size: 12px;
+}
+.bench-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.sholl, .results-wrap {
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  border-radius: 14px;
+  background: rgba(6, 14, 28, 0.9);
+  padding: 12px 14px 14px;
+  color: #d7eef8;
+}
+.sholl h3, .results-wrap h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.sholl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 4px 48px;
+  font-size: 12px;
+}
+.sholl-item { display: inline-flex; align-items: center; gap: 6px; }
+.sholl-key {
+  width: 22px;
+  border-top: 3px solid;
+}
+.sholl-key.dashed { border-top-style: dashed; }
+.sholl svg { width: 100%; height: auto; display: block; }
+.results {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.results th, .results td {
+  text-align: right;
+  padding: 4px 8px;
+  border-bottom: 1px solid rgba(143, 180, 201, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+.results th:first-child, .results td:first-child {
+  text-align: left;
+  color: #d7eef8;
+  font-weight: 550;
+}
+.results thead th { color: #8fb4c9; }
+
+@media (max-width: 860px) {
+  .app.neuron-mode .canvas { margin-right: 0; margin-bottom: 42vh; }
+  .app.lab-mode .canvas { margin-bottom: 0; }
+  .bench { grid-template-columns: 1fr; }
+  .lab {
+    top: auto;
+    width: auto;
+    left: 8px;
+    max-height: 42vh;
+  }
+}
+
